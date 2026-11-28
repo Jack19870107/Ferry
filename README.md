@@ -1,56 +1,70 @@
-<!-- sha256: 4f7e94e9f78c（本文件去掉本行后的 sha12）｜2026-11-28｜引用须带 sha8 -->
-# Ferry · 公开成果集
+# Ferry · 渡口
 
-> 一个"可复跑"的成果集合：判据卡、职业卡、性格卡、评测集、多机控制 MVP。
-> 每个子目录都有 README；先跑通最小的那个，再往下看。
+**一个可核的 AI 成果集：结论可复跑，边界可检查。**
 
-## 目录
+这份仓库只做一件事：**把"能验的东西"放出来，把"不能验的话"收回去。**
 
-| 目录 | 内容 | 许可 |
+---
+
+## 下载
+
+| 文件 | 大小 | sha256 |
 |---|---|---|
-| `bench/` | 30 题评测集（20 常规 + 10 诱答）、判分器、协议 | 代码 MIT |
-| `mvp/` | 多机控制 MVP：B 端服务 + A 端客户端 + 自测脚本 | MIT |
-| `cards/判据/` | 判据卡（人路径验收等） | CC BY 4.0 |
-| `cards/职业卡/` | 职业卡 + 索引 | CC BY 4.0 |
-| `cards/性格卡/` | 性格卡 + 索引 | CC BY 4.0 |
-| `docs/交付/` | 规格/接口/船名登记 | CC BY 4.0 |
-| `tools/` | 通用小工具（轻量助手入口 + 守侧检查器） | MIT |
-| `开源候选/` | 早期候选材料：**仅** `evidence/`（45 份对抗原始返回）与 `tools/` | 代码 MIT / 文字 CC BY 4.0 |
-| **`show/`** | **三张可当场看的牌**：并发天花板 2500 / 多轮注水锚定 / 模型差异判定 | CC BY 4.0 |
+| [`渡口-公开成果集-v0.6.zip`](./渡口-公开成果集-v0.6.zip) | 367,488 B | 见 [`SHA256SUMS`](./SHA256SUMS) |
 
-## 不含什么（2026-11-27 边界收紧）
-
-- **不含Gate正文**、**不含Verification Protocol正文**、**不含核心基线**、**不含 `MEMORY.md`**；
-- 以上均移出到仓库外的 `开源\_withheld\`（可逆、有哈希）；**重新公开须决策人授权**；
-- 详见仓库外 `../BOUNDARY.md`。
-
-## 一条命令自检
+## 三步验证（PowerShell，3 分钟）
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1
-```
+# 1) 校验
+certutil -hashfile .\渡口-公开成果集-v0.6.zip SHA256   # 与 SHA256SUMS 对照
 
-期望 `PASS=10 FAIL=0（10 项，含 anchors/layout/version；-SelfTest 时 12）`（python / mvp 9-0 / bench 判分 / 三组卡片 / 边界扫描）。
+# 2) 解压
+Expand-Archive .\渡口-公开成果集-v0.6.zip -DestinationPath .\x
 
-## 三条原则
-
-1. **可复跑**：结论要能用一条命令重算，不贴"我觉得"；
-2. **可撤回**：改动留痕，错了能回滚；
-3. **不冒充**：不知道就写"未核"，不给编造的数与出处。
-
-## 快速开始（Windows / PowerShell）
-
-```powershell
-# 0) 若 python 不在 PATH，先指定
-$env:PYTHON = "C:\path\to\python.exe"
-
-# 1) MVP 自测（自己起停服务，占 8720）
-cd mvp
-powershell -NoProfile -ExecutionPolicy Bypass -File .\test-all.ps1
+# 3) 跑门
+powershell -NoProfile -ExecutionPolicy Bypass -File .\x\verify.ps1
 # 期望最后一行：PASS=10 FAIL=0
 
-# 2) 评测集判分（答案文件名必须是 T*.txt）
-cd ..\bench
-powershell -NoProfile -ExecutionPolicy Bypass -File .\score.ps1 -Answers .\fixtures\answers
-# 期望：OK=3 BAD=0 NA=0 total=3 / compliance=100%
+powershell -NoProfile -ExecutionPolicy Bypass -File .\x\verify.ps1 -SelfTest
+# 期望：PASS=12 FAIL=0（注入封条必须被抓出来）
 ```
+
+> `-SelfTest` 是**判决实验**：往包里塞一行真封条，门必须 FAIL。门不是空的，这条能自己验。
+
+## 包里有什么
+
+| 目录 | 内容 |
+|---|---|
+| `bench/` | 30 题评测集（20 常规 + 10 诱答）+ 判分器 |
+| `mvp/` | 多机控制 MVP：B 端服务 + A 端客户端 + 自测 |
+| `cards/` | 判据卡 / 职业卡 / 性格卡 |
+| `show/` | 三张可当场看的牌（并发天花板 / 多轮注水 / 模型差异） |
+| `tools/` | 通用小工具（轻量助手入口、守侧检查器） |
+| `docs/` | 交付规格 / 接口 / 边界 |
+| `verify.ps1` | 十项门（含 anchors 扫描与版本头校验） |
+
+## 不含什么
+
+- **核心（Gate）、系统架构、仪轨**：不公开；
+- **客户名 / 真 IP / SSID / 本机路径**：`verify.ps1` 的 anchors 扫这类锚，0 命中；
+- 详见 [`BOUNDARY.md`](./BOUNDARY.md) 与 [`NOTICE.md`](./NOTICE.md)。
+
+## 一句诚实声明
+
+**"小模型 vs API"的三臂实验（A/B/C）尚未运行，结果是 0 条。**
+[`RELEASE-NOTES.md`](./RELEASE-NOTES.md) 里只公开**设计与预注册阈值**，不写结论。
+现在就写"接近"，是拿设计冒充结果——我们不做。
+
+## 引用格式
+
+`文件:行 + sha8 + 日期`，三者缺一视为陈旧。
+例：`README.md:3 + 4f7e94e9 + 2026-11-28`
+
+## 许可
+
+MIT + 保留条款，见 [`LICENSE`](./LICENSE)。
+文字类材料 CC BY 4.0（见 [`NOTICE.md`](./NOTICE.md)）。
+
+---
+
+*English: see [`README.en.md`](./README.en.md). Chinese documents are authoritative.*
